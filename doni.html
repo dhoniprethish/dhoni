@@ -1,0 +1,321 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Resume Analyzer</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: linear-gradient(120deg,#080d27,#142b55,#30145c);
+    background-size: 300% 300%;
+    animation: backgroundMove 8s infinite alternate;
+    color: white;
+}
+
+@keyframes backgroundMove {
+    0% {background-position: 0% 50%;}
+    100% {background-position: 100% 50%;}
+}
+
+header {
+    padding: 25px;
+    text-align: center;
+    font-size: 28px;
+    font-weight: bold;
+    color: #00e5ff;
+}
+
+.container {
+    max-width: 650px;
+    margin: 55px auto;
+    padding: 35px;
+    background: #ffffff15;
+    border: 1px solid #ffffff40;
+    border-radius: 20px;
+    backdrop-filter: blur(15px);
+    box-shadow: 0 0 30px #00d5ff33;
+    animation: slide 1s ease;
+}
+
+@keyframes slide {
+    from {opacity:0;transform:translateY(40px);}
+    to {opacity:1;transform:translateY(0);}
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.description {
+    text-align: center;
+    color: #c5d9ff;
+    margin-bottom: 30px;
+    line-height: 1.6;
+}
+
+.upload {
+    display: block;
+    padding: 45px 15px;
+    border: 2px dashed #00e5ff;
+    border-radius: 15px;
+    text-align: center;
+    cursor: pointer;
+    transition: .4s;
+}
+
+.upload:hover {
+    background: #00d5ff20;
+    transform: scale(1.02);
+}
+
+.upload h2 {
+    font-size: 45px;
+    margin-bottom: 15px;
+}
+
+input {
+    display: none;
+}
+
+#fileName {
+    color: #00e5ff;
+    margin-top: 15px;
+}
+
+button {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 30px;
+    background: linear-gradient(90deg,#00d5ff,#7045ff);
+    color: white;
+    font-size: 17px;
+    font-weight: bold;
+    margin-top: 25px;
+    cursor: pointer;
+    transition: .3s;
+}
+
+button:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 0 20px #00d5ff;
+}
+
+button:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+#loading,#result {
+    display: none;
+    text-align: center;
+    margin-top: 30px;
+}
+
+.spinner {
+    margin: 15px auto;
+    width: 45px;
+    height: 45px;
+    border: 5px solid #ffffff33;
+    border-top: 5px solid #00e5ff;
+    border-radius: 50%;
+    animation: rotate 1s linear infinite;
+}
+
+@keyframes rotate {
+    to {transform:rotate(360deg);}
+}
+
+.result-card {
+    margin-top: 20px;
+    padding: 20px;
+    border-radius: 12px;
+    background: #ffffff15;
+    text-align: left;
+}
+
+.result-card h3 {
+    color: #00e5ff;
+    margin-bottom: 10px;
+}
+
+.result-card p {
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #b9c8e8;
+}
+</style>
+</head>
+
+<body>
+
+<header>🤖 AI RESUME ANALYZER</header>
+
+<div class="container">
+
+<h1>Smart Resume Analysis</h1>
+
+<p class="description">
+Upload your resume and discover your skills,
+resume score and improvement suggestions.
+</p>
+
+<form id="resumeForm">
+
+<label class="upload" for="resume">
+<h2>📄</h2>
+<h3>Upload Your Resume</h3>
+<p>Click here to select your PDF or DOCX file</p>
+<p id="fileName">No file selected</p>
+</label>
+
+<input type="file" id="resume"
+accept=".pdf,.docx" required>
+
+<button type="submit" id="analyzeBtn">
+🚀 ANALYZE RESUME
+</button>
+
+</form>
+
+<div id="loading">
+<div class="spinner"></div>
+<h3>AI Analyzing Your Resume...</h3>
+<p>Please wait...</p>
+</div>
+
+<div id="result">
+
+<h2>🎯 Analysis Report</h2>
+
+<div class="result-card">
+<h3>Resume Score</h3>
+<p id="score">0%</p>
+</div>
+
+<div class="result-card">
+<h3>Skills Detected</h3>
+<p id="skills"></p>
+</div>
+
+<div class="result-card">
+<h3>Suggestions</h3>
+<p id="suggestions"></p>
+</div>
+
+<div class="result-card">
+<h3>AI Feedback</h3>
+<p id="feedback"></p>
+</div>
+
+</div>
+</div>
+
+<footer>
+© 2026 AI Resume Analyzer | Smart Career Assistant
+</footer>
+
+<script>
+
+const form = document.getElementById("resumeForm");
+const resume = document.getElementById("resume");
+
+resume.addEventListener("change", () => {
+    document.getElementById("fileName").textContent =
+    resume.files[0]?.name || "No file selected";
+});
+
+form.addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    const file = resume.files[0];
+
+    if (!file) {
+        alert("Please upload your resume!");
+        return;
+    }
+
+    const extension = file.name.split(".").pop().toLowerCase();
+
+    if (!["pdf","docx"].includes(extension)) {
+        alert("Only PDF and DOCX files are allowed.");
+        return;
+    }
+
+    const button = document.getElementById("analyzeBtn");
+    button.disabled = true;
+
+    document.getElementById("result").style.display = "none";
+    document.getElementById("loading").style.display = "block";
+
+    const data = new FormData();
+    data.append("resume", file);
+
+    try {
+
+        const response = await fetch("/analyze", {
+            method: "POST",
+            body: data
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || "Analysis failed");
+        }
+
+        document.getElementById("score").textContent =
+            result.score + "%";
+
+        document.getElementById("skills").textContent =
+            Array.isArray(result.skills)
+            ? result.skills.join(", ")
+            : result.skills || "No skills detected";
+
+        document.getElementById("suggestions").textContent =
+            Array.isArray(result.suggestions)
+            ? result.suggestions.join("\n")
+            : result.suggestions || "No suggestions";
+
+        document.getElementById("feedback").textContent =
+            result.feedback || "Analysis completed";
+
+        document.getElementById("loading").style.display = "none";
+        document.getElementById("result").style.display = "block";
+
+        document.getElementById("result").scrollIntoView({
+            behavior: "smooth"
+        });
+
+    } catch(error) {
+
+        document.getElementById("loading").style.display = "none";
+        alert(error.message);
+
+    } finally {
+        button.disabled = false;
+    }
+
+});
+
+</script>
+</body>
+</html>
